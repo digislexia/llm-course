@@ -1,0 +1,12 @@
+transformers>=4.41.0
+torch>=2.2.0
+accelerate
+sentence-transformers
+faiss-cpu
+gradio
+datasets
+evaluate
+peft
+tiktoken
+llama-cpp-python
+langchain

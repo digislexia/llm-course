@@ -1,0 +1,17 @@
+---
+description: "Структура проекта, именование и пути вывода файлов уроков."
+alwaysApply: true
+---
+
+# Структура путей
+- Для урока с id=N и slug=SLUG создавай папку: `lessons/{NN}_{slug}/`, где NN — двузначный номер (например, 03).
+- Внутри папки урока обязательно должны быть:
+  - `lesson.md`
+  - `homework.md`
+  - `theory.md`
+  - `script.py` (если mode=script) или `notebook.ipynb` (если mode=notebook)
+- Допустимые дополнительные файлы: `assets/` (данные), `requirements.txt` локальные, `README.md` для мини-проектов.
+
+# Именование
+- Используй snake_case для файлов кода и латиницу в slug.
+- Заголовок в `lesson.md` формируй как: `# Урок NN. <Title>`.

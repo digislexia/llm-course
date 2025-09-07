@@ -1,0 +1,10 @@
+---
+alwaysApply: false
+---
+
+# Использование plan.yaml
+- При генерации уроков извлекай данные для соответствующего id/slug:
+  - title, mode, цели, ключевые слова, outline практики, ДЗ (ограничение времени, форматы, deliverables),
+    материалы, связи с предыдущим/следующим уроком.
+- Соблюдай `mode`: если `script` — создавай `script.py`; если `notebook` — создавай `notebook.ipynb`.
+- Не теряй поля: `prereq_ids`, `cursor_tips`, `env.notes`, `models.suggested`, `materials`.

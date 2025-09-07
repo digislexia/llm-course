@@ -1,0 +1,988 @@
+course:
+  title: "Прикладное применение LLM"
+  version: "1.0.0"
+  last_updated: "2025-09-07"
+  language: "ru"
+  timezone: "Asia/Tbilisi"
+  audience: "Выпускной класс, уверенный Python"
+  prerequisites:
+    - "Базовый Python (функции, списки, dict, импорт модулей)"
+    - "Базовые знания Git (init/commit/push)"
+  environment:
+    os: ["Windows 10/11"]
+    python: "3.10+"
+    hardware: ["CPU обязательный", "GPU желательно (CUDA)"]
+  tools:
+    - "Cursor IDE (Hobby)"
+    - "Python, pip/venv"
+    - "Transformers, Accelerate, Torch"
+    - "Sentence-Transformers, FAISS"
+    - "Gradio"
+    - "LangChain (опц.)"
+    - "llama-cpp-python / Ollama"
+    - "PEFT (LoRA/QLoRA)"
+  style:
+    tone: "кратко→подробно, объяснения «как для 5-летнего»"
+    emoji_blocks: true
+    code_requirements:
+      - "ПОЛНЫЙ рабочий код"
+      - "Комментарии к ключевым шагам"
+      - "Ветка CPU по умолчанию, GPU как бонус"
+  deliverables_policy:
+    homework_duration_max_min: 60
+    repo_required: true
+    include_cursor_tips_in_homework: true
+  repo_structure:
+    lessons_root: "lessons"
+    naming: "NN_slug"
+
+lessons:
+  - id: 00
+    slug: "cursor_intro"
+    title: "Знакомство с Cursor IDE"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Установить и настроить Cursor"
+      - "Освоить автодополнение, Chat, рефакторинг"
+      - "Понять квоты Hobby (fast/slow), экономия fast-запросов"
+    prereq_ids: []
+    mini_theory_keywords:
+      - "AI-IDE"
+      - "Автодополнение vs Chat"
+      - "Hobby-квоты: fast/slow, completions"
+    practice_outline:
+      - "Установка Cursor, вход, проверка тарифа"
+      - "Создание файла lesson0.py, первая функция"
+      - "Docstring/тесты/рефакторинг через Chat"
+    cursor_tips:
+      - "Спросить: «Объясни мой код простыми словами и предложи 2 улучшения»"
+      - "Попросить: «Сгенерируй тесты для функции»"
+      - "Попросить: «Сократи код, сохранив поведение»"
+    homework:
+      description: "Написать функцию сортировки; объяснить и оптимизировать её через Cursor; добавить тесты."
+      duration_max_min: 60
+      steps:
+        - "Реализовать пузырьковую сортировку"
+        - "Запросить объяснение и рефакторинг в Cursor Chat"
+        - "Добавить 3 теста и README"
+      deliverables:
+        - "script.py"
+        - "tests.py"
+        - "README.md"
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Cursor — официальный сайт"
+        url: "https://cursor.com/"
+        ru_summary: "Скачивание, описание возможностей, установка."
+    env:
+      notes: "Windows+CPU; GPU не требуется"
+      models:
+        suggested: []
+    links:
+      prev: null
+      next: "01_intro_llm"
+
+  - id: 01
+    slug: "intro_llm"
+    title: "Введение в LLM"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Понять, что такое LLM и где применяются"
+      - "Запустить малую модель и сгенерировать текст"
+    prereq_ids: [00]
+    mini_theory_keywords:
+      - "LM vs LLM"
+      - "Трансформеры (очень кратко)"
+      - "Галлюцинации, knowledge cutoff"
+      - "Prompt (входная подсказка)"
+    practice_outline:
+      - "Установка зависимостей (Transformers)"
+      - "pipeline(text-generation) и первая генерация"
+      - "RU/EN подсказки и наблюдение различий"
+    cursor_tips:
+      - "Спросить: «Сравни ответы RU vs EN и дай объяснение разницы»"
+      - "Попросить: «Сгенерируй таблицу примеров промптов»"
+    homework:
+      description: "Сделать 3 генерации: RU, EN, абзац; кратко сравнить."
+      duration_max_min: 60
+      steps:
+        - "Подготовить 3 промпта"
+        - "Получить генерации и сохранить"
+        - "Написать мини-вывод (5–7 предложений)"
+      deliverables: ["notebook.ipynb", "outputs.txt"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "HF — Transformers (Text Generation)"
+        url: "https://huggingface.co/docs/transformers"
+        ru_summary: "Документация по настройке генерации."
+    env:
+      notes: "CPU ок; на GPU быстрее"
+      models:
+        suggested: ["distilgpt2", "mistral-instruct (если доступен)"]
+    links:
+      prev: "00_cursor_intro"
+      next: "02_sampling"
+
+  - id: 02
+    slug: "sampling"
+    title: "Генерация и параметры выборки"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Понимать greedy/beam/sampling"
+      - "Уметь управлять temperature/top-k/top-p"
+    prereq_ids: [01]
+    mini_theory_keywords:
+      - "Greedy, Beam search"
+      - "Temperature"
+      - "Top-k, Top-p (nucleus)"
+      - "Seed, reproducibility"
+    practice_outline:
+      - "Сравнение стратегий генерации"
+      - "Серии экспериментов: temp/top_k/top_p"
+      - "Сравнение длины (max_new_tokens), смысл/креативность"
+    cursor_tips:
+      - "Попросить: «Построй таблицу сравнения результатов по параметрам»"
+      - "Спросить: «Какие значения приведут к большей стабильности?»"
+    homework:
+      description: "Сравнить 4 набора параметров и сделать вывод."
+      duration_max_min: 60
+      steps:
+        - "Запустить 4 сценария"
+        - "Собрать результаты в таблицу"
+        - "Сделать краткие выводы (тезисы)"
+      deliverables: ["notebook.ipynb", "results.csv", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "HF — Generation Strategies"
+        url: "https://huggingface.co/docs/transformers/main/en/generation_strategies"
+        ru_summary: "Описание greedy/beam/sampling и параметров."
+    env:
+      notes: "CPU ок; на GPU быстрее"
+      models:
+        suggested: ["distilgpt2", "llama 7–8B instruct (при наличии)"]
+    links:
+      prev: "01_intro_llm"
+      next: "03_prompt_engineering"
+
+  - id: 03
+    slug: "prompt_engineering"
+    title: "Prompt Engineering"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Zero/Few-shot форматы"
+      - "Chain-of-Thought (CoT), структура промпта"
+    prereq_ids: [02]
+    mini_theory_keywords:
+      - "System/User"
+      - "Zero/Few-shot"
+      - "CoT"
+      - "Prompt chaining, формат ответа"
+    practice_outline:
+      - "3 варианта промпта для одной задачи"
+      - "CoT и сравнение с прямым ответом"
+      - "Шаблон промпта с форматом вывода"
+    cursor_tips:
+      - "Спросить: «Сформулируй промпт с 2 примерами и JSON-форматом ответа»"
+      - "Попросить: «Придумай CoT-инструкцию для пошагового рассуждения»"
+    homework:
+      description: "Сделать 3 промпта (zero/few/CoT), сравнить качества ответов."
+      duration_max_min: 60
+      steps:
+        - "Подготовить 3 промпта"
+        - "Собрать ответы и кратко оценить"
+        - "Сделать мини-выводы"
+      deliverables: ["script.py", "outputs.txt", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "DAIR AI — Prompt Engineering Guide"
+        url: "https://github.com/dair-ai/Prompt-Engineering-Guide"
+        ru_summary: "Сборник техник и шаблонов промптов."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["mistral/llama instruct", "qwen instruct (ru-friendly)"]
+    links:
+      prev: "02_sampling"
+      next: "04_model_landscape"
+
+  - id: 04
+    slug: "model_landscape"
+    title: "Ландшафт моделей и выбор чекпойнта"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Понимать различия открытых LLM (размер, контекст)"
+      - "Выбрать ru-friendly чекпойнт для курса"
+    prereq_ids: [03]
+    mini_theory_keywords:
+      - "Размеры (7B/8B/13B/…) и требования"
+      - "Контекстное окно"
+      - "RU/EN качество"
+      - "GGUF/llama.cpp, Ollama"
+    practice_outline:
+      - "Сравнить 2–3 маленьких чекпойнта на RU/EN"
+      - "Выбрать основной для курса"
+    cursor_tips:
+      - "Попросить таблицу сравнений по параметрам модели"
+      - "Спросить про ресурсы CPU vs GPU"
+    homework:
+      description: "Сравнить 2 модели на 3 вопросах RU+EN, выбрать фаворита."
+      duration_max_min: 60
+      steps:
+        - "Задать фиксированный набор вопросов"
+        - "Собрать ответы, сделать таблицу"
+        - "Вывод: какую модель используем далее"
+      deliverables: ["script.py", "comparison.csv", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "llama.cpp"
+        url: "https://github.com/ggerganov/llama.cpp"
+        ru_summary: "Локальный запуск GGUF на CPU/GPU."
+    env:
+      notes: "Рассмотреть GGUF/llama.cpp для CPU"
+      models:
+        suggested: ["Llama 3/2 7–8B Instruct", "Mistral 7B Instruct", "Qwen 7B Instruct"]
+    links:
+      prev: "03_prompt_engineering"
+      next: "05_chat_architecture"
+
+  - id: 05
+    slug: "chat_architecture"
+    title: "Простой чат-бот: архитектура диалога"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Собрать цикл 'ввод→ответ' с историей"
+      - "Системное сообщение и роль бота"
+    prereq_ids: [04]
+    mini_theory_keywords:
+      - "Диалог как продолжение текста"
+      - "История (context window)"
+      - "System prompt, роль"
+    practice_outline:
+      - "CLI-чат с историей последних N реплик"
+      - "Тон/роль через system prompt"
+    cursor_tips:
+      - "Спросить: «Предложи структуру хранения истории в памяти»"
+      - "Попросить: «Сгенерируй обработчик команд /reset, /save»"
+    homework:
+      description: "Доработать чат: /exit, /reset, system prompt, логирование."
+      duration_max_min: 60
+      steps:
+        - "Добавить команды"
+        - "Сохранить логи диалога"
+        - "Проверить поведение"
+      deliverables: ["script.py", "dialog_logs/", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "HF — Chat templates"
+        url: "https://huggingface.co/docs/transformers/main/en/chat_templating"
+        ru_summary: "Как оформлять диалоговые подсказки."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "04_model_landscape"
+      next: "06_memory_summarization"
+
+  - id: 06
+    slug: "memory_summarization"
+    title: "Контекст и память: суммаризация истории"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Ограничения контекстного окна"
+      - "Суммаризация старых реплик"
+    prereq_ids: [05]
+    mini_theory_keywords:
+      - "Длинный контекст"
+      - "Суммаризация"
+      - "Порог сжатия"
+    practice_outline:
+      - "Автосуммаризация при превышении размера истории"
+      - "Повторная вставка резюме в контекст"
+    cursor_tips:
+      - "Спросить подсказку промпта для сжатия диалога"
+      - "Попросить метрики/эвристику порогов"
+    homework:
+      description: "Реализовать суммаризацию истории с порогом и протестировать."
+      duration_max_min: 60
+      steps:
+        - "Добавить суммаризацию"
+        - "Создать длинный диалог, проверить консистентность"
+      deliverables: ["script.py", "examples.txt", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Summarization task (HF)"
+        url: "https://huggingface.co/tasks/summarization"
+        ru_summary: "Базовые приёмы суммаризации."
+    env:
+      notes: "CPU ok; small instruct model"
+      models:
+        suggested: ["желаемо instruct + компактный summarizer"]
+    links:
+      prev: "05_chat_architecture"
+      next: "07_gradio_ui"
+
+  - id: 07
+    slug: "gradio_ui"
+    title: "Веб-интерфейс для чат-бота (Gradio)"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Собрать простой UI на Gradio"
+      - "Интегрировать историю/системный промпт"
+    prereq_ids: [06]
+    mini_theory_keywords:
+      - "Gradio Blocks"
+      - "Стриминг ответов"
+      - "Сброс диалога"
+    practice_outline:
+      - "UI с вводом, историей, кнопками"
+      - "Подключение генерации"
+    cursor_tips:
+      - "Попросить разметку интерфейса"
+      - "Спросить пример стримингового вывода"
+    homework:
+      description: "Довести UI: кнопки reset/save, оформление."
+      duration_max_min: 60
+      steps:
+        - "Добавить элементы UI"
+        - "Сохранение истории"
+      deliverables: ["app_gradio.py", "README.md", "screenshots/"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Gradio Docs"
+        url: "https://gradio.app/docs/"
+        ru_summary: "Компоненты и примеры."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "06_memory_summarization"
+      next: "08_quality"
+
+  - id: 08
+    slug: "quality"
+    title: "Качество ответов и снижение галлюцинаций"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Выявлять типичные ошибки"
+      - "Улучшать промпты и пост-обработку"
+    prereq_ids: [07]
+    mini_theory_keywords:
+      - "Галлюцинации"
+      - "Фактические ошибки"
+      - "Пост-проверка, эвристики"
+    practice_outline:
+      - "Системные инструкции «не выдумывать»"
+      - "Пост-обработка/фильтры"
+    cursor_tips:
+      - "Попросить шаблон промпта «отвечай только если уверен»"
+      - "Спросить идеи эвристик пост-проверки"
+    homework:
+      description: "Создать набор тест-вопросов и улучшить точность."
+      duration_max_min: 60
+      steps:
+        - "Собрать 10 вопросов"
+        - "Внедрить улучшения и сравнить"
+      deliverables: ["script.py", "before_after.csv", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Prompting best practices"
+        url: "https://huggingface.co/docs/transformers/main/en/tasks/prompting"
+        ru_summary: "Базовые рекомендации по промптам."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "07_gradio_ui"
+      next: "09_rag_intro"
+
+  - id: 09
+    slug: "rag_intro"
+    title: "RAG: эмбеддинги и векторный поиск (FAISS)"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Понимать RAG-подход"
+      - "Построить эмбеддинги и индекс FAISS"
+    prereq_ids: [08]
+    mini_theory_keywords:
+      - "Эмбеддинги"
+      - "Векторные БД"
+      - "FAISS, косинусное сходство"
+      - "Chunking"
+    practice_outline:
+      - "Чанкинг локальных текстов"
+      - "Эмбеддинги (multilingual)"
+      - "Индекс FAISS и простейший поиск"
+    cursor_tips:
+      - "Попросить код чанкинга с параметрами"
+      - "Спросить: как хранить метаданные?"
+    homework:
+      description: "Построить индекс по 5–10 файлам и проверить 5 вопросов."
+      duration_max_min: 60
+      steps:
+        - "Собрать тексты"
+        - "Построить индекс"
+        - "Сделать 5 запросов"
+      deliverables: ["index_build.py", "faiss.index", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "FAISS"
+        url: "https://github.com/facebookresearch/faiss"
+        ru_summary: "Библиотека для быстрого векторного поиска."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["paraphrase-multilingual-MiniLM-L12-v2"]
+    links:
+      prev: "08_quality"
+      next: "10_rag_qa"
+
+  - id: 10
+    slug: "rag_qa"
+    title: "RAG: Q&A-бот с контекстом из базы"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Соединить поиск + генерацию"
+      - "Цитирование источников"
+    prereq_ids: [09]
+    mini_theory_keywords:
+      - "Prompt с контекстом"
+      - "Top-K retrieval"
+      - "Цитаты/ссылки в ответе"
+    practice_outline:
+      - "Пайплайн: вопрос→поиск→сбор контекста→LLM"
+      - "Ответ с цитированием"
+    cursor_tips:
+      - "Попросить шаблон промпта с контекстным блоком"
+      - "Спросить идею цитирования источников"
+    homework:
+      description: "Собрать RAG Q&A и ответить на 10 вопросов с цитатами."
+      duration_max_min: 60
+      steps:
+        - "Интегрировать поиск и LLM"
+        - "Формат ответа с цитатами"
+      deliverables: ["qa_pipeline.py", "README.md", "examples.txt"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "RAG overview"
+        url: "https://www.pinecone.io/learn/retrieval-augmented-generation/"
+        ru_summary: "Идея, компоненты, паттерны."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B + MiniLM эмбеддинги"]
+    links:
+      prev: "09_rag_intro"
+      next: "11_rag_quality"
+
+  - id: 11
+    slug: "rag_quality"
+    title: "RAG: качество, обновление индекса, пороги уверенности"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Обновлять базы и индексы"
+      - "Порог уверенности/ответ «не знаю»"
+    prereq_ids: [10]
+    mini_theory_keywords:
+      - "Обновление индекса"
+      - "Hybrid search (BM25+Vector)"
+      - "Пороги сходства"
+    practice_outline:
+      - "Добавление новых документов"
+      - "Порог: если max_score ниже — «не знаю»"
+    cursor_tips:
+      - "Спросить эвристику порога (пример 0.75)"
+      - "Попросить комбинированный поиск (BM25+FAISS)"
+    homework:
+      description: "Добавить 2 новых документа; настроить порог; протестировать."
+      duration_max_min: 60
+      steps:
+        - "Перестроить индекс"
+        - "Тесты на вопросы внутри/вне базы"
+      deliverables: ["qa_pipeline.py", "tests.txt", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Hybrid search"
+        url: "https://www.elastic.co/what-is/hybrid-search"
+        ru_summary: "Идея комбинирования ключевого и векторного поиска."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["те же, что и на 10"]
+    links:
+      prev: "10_rag_qa"
+      next: "12_summarization"
+
+  - id: 12
+    slug: "summarization"
+    title: "Суммаризация длинных документов"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Суммировать длинные тексты по частям"
+      - "Комбинация конспект→итог"
+    prereq_ids: [11]
+    mini_theory_keywords:
+      - "Chunked summarization"
+      - "Key points → summary"
+      - "Контроль длины"
+    practice_outline:
+      - "Разбить текст → локальные резюме → финальная выжимка"
+      - "Вариант: ключевые тезисы → развернутая аннотация"
+    cursor_tips:
+      - "Попросить шаблон промпта ‘ключевые пункты’"
+      - "Спросить лимит слов в итоговом ответе"
+    homework:
+      description: "Суммировать большой текст (глава/статья) двумя способами."
+      duration_max_min: 60
+      steps:
+        - "Chunk → перефраз → финал"
+        - "Keypoints → summary"
+      deliverables: ["notebook.ipynb", "summary.txt", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Text summarization (HF)"
+        url: "https://huggingface.co/tasks/summarization"
+        ru_summary: "Примеры и модели для суммаризации."
+    env:
+      notes: "CPU ок; GPU ускорит"
+      models:
+        suggested: ["инструкционная 7–8B, при наличии long-context"]
+    links:
+      prev: "11_rag_quality"
+      next: "13_agents_intro"
+
+  - id: 13
+    slug: "agents_intro"
+    title: "Агенты: концепция и формат ReAct"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Понять что такое агент и зачем инструменты"
+      - "Опробовать цикл Thought→Action→Observation"
+    prereq_ids: [12]
+    mini_theory_keywords:
+      - "ReAct"
+      - "Инструменты (calculator, search)"
+      - "Step limit"
+    practice_outline:
+      - "Эмуляция простого агента с калькулятором"
+      - "Формат вывода: ‘Действие: ...’"
+    cursor_tips:
+      - "Попросить промпт для ReAct-формата"
+      - "Спросить обработку ошибок и предел шагов"
+    homework:
+      description: "Сделать эмулятор агента с калькулятором и протестировать."
+      duration_max_min: 60
+      steps:
+        - "Распарсить действие из ответа LLM"
+        - "Вернуть наблюдение и получить финальный ответ"
+      deliverables: ["agent.py", "tools/calculator.py", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "ReAct paper (summary)"
+        url: "https://react-lm.github.io/"
+        ru_summary: "Концепция рассуждений + действий."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "12_summarization"
+      next: "14_agent_tools"
+
+  - id: 14
+    slug: "agent_tools"
+    title: "Агенты: добавляем инструменты (поиск, RAG)"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Подключить 2-й инструмент (поиск/RAG)"
+      - "Сделать сценарий ‘поиск → калькулятор’"
+    prereq_ids: [13, 10]
+    mini_theory_keywords:
+      - "Описание интерфейса инструмента"
+      - "Валидация вызова"
+    practice_outline:
+      - "Интегрировать ‘поиск’ (обёртка над RAG)"
+      - "Сценарий из нескольких действий"
+    cursor_tips:
+      - "Спросить формат протокола вызова инструмента"
+      - "Попросить тестовые сценарии"
+    homework:
+      description: "Сценарий: ‘найди число из базы → вычисли формулу’."
+      duration_max_min: 60
+      steps:
+        - "Вызвать поиск"
+        - "Вызвать калькулятор"
+      deliverables: ["agent.py", "tools/retrieval.py", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "LangChain Agents (overview)"
+        url: "https://python.langchain.com/docs/modules/agents/"
+        ru_summary: "Общее о подходах к агентам."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "13_agents_intro"
+      next: "15_agent_limits"
+
+  - id: 15
+    slug: "agent_limits"
+    title: "Агенты: ограничения, защита от зацикливания"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Ввести лимиты шагов"
+      - "Обработать недопустимые действия"
+    prereq_ids: [14]
+    mini_theory_keywords:
+      - "Step limit"
+      - "Forbidden actions"
+      - "Dead-ends"
+    practice_outline:
+      - "Лимит шагов и условие останова"
+      - "Правила блокировки (простые)"
+    cursor_tips:
+      - "Попросить примеры «плохих» сценариев"
+      - "Спросить шаблон сообщений об ошибке"
+    homework:
+      description: "Добавить step-limit и blacklist действий; продемонстрировать 2 кейса."
+      duration_max_min: 60
+      steps:
+        - "Внедрить лимиты"
+        - "Протестировать"
+      deliverables: ["agent.py", "README.md", "tests.txt"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Guardrails (general idea)"
+        url: "https://www.guardrailsai.com/"
+        ru_summary: "Идея правил/ограничений для LLM."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "14_agent_tools"
+      next: "16_agent_platforms"
+
+  - id: 16
+    slug: "agent_platforms"
+    title: "Платформы агентов и интеграции (обзор + Telegram-бот)"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Понимать, как развернуть агента в среде"
+      - "Мини-интеграция с Telegram (локально)"
+    prereq_ids: [15]
+    mini_theory_keywords:
+      - "LangChain/Autogen/Flowise (обзор)"
+      - "Интеграции: Telegram/CLI/Web"
+    practice_outline:
+      - "Подготовка Telegram-бота локально"
+      - "Встраивание нашего агента"
+    cursor_tips:
+      - "Попросить шаблон хендлеров Telegram-бота"
+      - "Спросить инструкции для локального запуска"
+    homework:
+      description: "Собрать примитивный Telegram-бот с нашим агентом."
+      duration_max_min: 60
+      steps:
+        - "Создать бота, ключ .env"
+        - "Подключить агент"
+      deliverables: ["bot.py", ".env.example", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "aiogram (Telegram bots)"
+        url: "https://docs.aiogram.dev/"
+        ru_summary: "Асинхронный Telegram-фреймворк."
+    env:
+      notes: "CPU ок; сеть для Telegram"
+      models:
+        suggested: ["инструкционная 7–8B"]
+    links:
+      prev: "15_agent_limits"
+      next: "17_ft_when"
+
+  - id: 17
+    slug: "ft_when"
+    title: "Когда нужен fine-tuning (дообучение)"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Понимать, когда промптов/RAG недостаточно"
+      - "Спланировать небольшой датасет инструкций"
+    prereq_ids: [16]
+    mini_theory_keywords:
+      - "Prompt vs RAG vs Fine-tune"
+      - "Доменная адаптация"
+      - "Качество/стоимость"
+    practice_outline:
+      - "Собрать 20–50 инструкций/ответов (ru)"
+      - "Подготовить датасет в JSONL"
+    cursor_tips:
+      - "Попросить шаблон датасета (инструкция/ответ)"
+      - "Спросить критерии отбора кейсов"
+    homework:
+      description: "Собрать мини-датасет под свою тему (≥20 примеров)."
+      duration_max_min: 60
+      steps:
+        - "Сформировать JSONL"
+        - "Проверить качество примеров"
+      deliverables: ["dataset.jsonl", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "PEFT overview"
+        url: "https://huggingface.co/docs/peft"
+        ru_summary: "Идея параметр-эффективных методов."
+    env:
+      notes: "CPU ок"
+      models:
+        suggested: []
+    links:
+      prev: "16_agent_platforms"
+      next: "18_lora_qlora"
+
+  - id: 18
+    slug: "lora_qlora"
+    title: "Инструменты дообучения: LoRA/QLoRA"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Запустить микро-обучение на своей выборке"
+      - "Применить LoRA-веса к базовой модели"
+    prereq_ids: [17]
+    mini_theory_keywords:
+      - "LoRA/QLoRA"
+      - "Квантование (4-бит)"
+      - "PEFT/merge"
+    practice_outline:
+      - "Настройка peft/QLoRA"
+      - "1–2 эпохи на малой модели"
+      - "Применение и тесты до/после"
+    cursor_tips:
+      - "Попросить готовый минимальный скрипт обучения"
+      - "Спросить как сохранить и загрузить LoRA"
+    homework:
+      description: "Обучить LoRA на 20–50 примерах, сравнить до/после."
+      duration_max_min: 60
+      steps:
+        - "Запуск обучения"
+        - "Оценка качества на контрольных кейсах"
+      deliverables: ["finetune.ipynb", "lora_adapter/", "README.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "QLoRA paper (summary)"
+        url: "https://huggingface.co/papers/2305.14314"
+        ru_summary: "Основная идея и выгода 4-битного тюнинга."
+    env:
+      notes: "Лучше GPU; на CPU ограниченно"
+      models:
+        suggested: ["7–8B instruct, 4-битный тюнинг"]
+    links:
+      prev: "17_ft_when"
+      next: "19_practical_ft"
+
+  - id: 19
+    slug: "practical_ft"
+    title: "Практический fine-tune под задачу"
+    mode: "notebook"
+    duration_min: 60
+    goals:
+      - "Подготовить эксперимент под конкретный домен"
+      - "Оценить выигрыши/потери"
+    prereq_ids: [18]
+    mini_theory_keywords:
+      - "Валидация на контрольном наборе"
+      - "Регресс общего качества"
+    practice_outline:
+      - "Запуск на доменной выборке"
+      - "Сравнение с базовой моделью"
+    cursor_tips:
+      - "Спросить план эксперимента и метрики"
+      - "Попросить скрипт сравнения ответов"
+    homework:
+      description: "Прогнать тесты и снять выводы о пользе тюнинга."
+      duration_max_min: 60
+      steps:
+        - "Подобрать 10–20 контрольных запросов"
+        - "Сравнить обе модели"
+      deliverables: ["notebook.ipynb", "report.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Evaluate (HF)"
+        url: "https://huggingface.co/docs/evaluate"
+        ru_summary: "Инструменты оценки."
+    env:
+      notes: "GPU желательно"
+    links:
+      prev: "18_lora_qlora"
+      next: "20_deploy_quant"
+
+  - id: 20
+    slug: "deploy_quant"
+    title: "Деплой, квантование, llama.cpp/Ollama"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Квантовать модель и запустить локально"
+      - "Интегрировать в чат/приложение"
+    prereq_ids: [19]
+    mini_theory_keywords:
+      - "Квантование (8/4-бит)"
+      - "llama.cpp, GGUF"
+      - "Ollama"
+    practice_outline:
+      - "Квантование/загрузка GGUF"
+      - "Запуск через llama-cpp-python/Ollama"
+      - "Интеграция в наш чат/агента"
+    cursor_tips:
+      - "Попросить инструкции по GGUF и запуску"
+      - "Спросить пример кода с llama-cpp-python"
+    homework:
+      description: "Запустить квантованную модель локально и интегрировать в чат."
+      duration_max_min: 60
+      steps:
+        - "Подготовить GGUF"
+        - "Проверить интеграцию"
+      deliverables: ["script.py", "README.md", "screenshots/"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "llama.cpp usage"
+        url: "https://github.com/ggerganov/llama.cpp"
+        ru_summary: "Команды и параметры запуска."
+    env:
+      notes: "CPU ок; GPU ускорит"
+      models:
+        suggested: ["квантованная 7–8B instruct"]
+    links:
+      prev: "19_practical_ft"
+      next: "21_capstone_plan"
+
+  - id: 21
+    slug: "capstone_plan"
+    title: "Финальный проект: выбор темы и планирование"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Выбрать тему (ассистент/игра/RAG-бот)"
+      - "Спланировать MVP и этапы"
+    prereq_ids: [20]
+    mini_theory_keywords:
+      - "Decomposition"
+      - "MVP"
+      - "Roadmap"
+    practice_outline:
+      - "Выбор темы"
+      - "Архитектурный набросок"
+      - "Список задач и рисков"
+    cursor_tips:
+      - "Попросить шаблон плана проекта"
+      - "Спросить риски и меры"
+    homework:
+      description: "Собрать план и список ресурсов для проекта."
+      duration_max_min: 60
+      steps:
+        - "Архитектура, компоненты"
+        - "Ресурсы (модели/данные)"
+      deliverables: ["project_plan.md", "architecture.png"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Project planning (SW)"
+        url: "https://martinfowler.com/articles/products-over-projects.html"
+        ru_summary: "Принципы планирования и итераций."
+    env:
+      notes: "Зависит от темы"
+    links:
+      prev: "20_deploy_quant"
+      next: "22_capstone_mvp"
+
+  - id: 22
+    slug: "capstone_mvp"
+    title: "Финальный проект: MVP"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Собрать минимально работающую версию"
+      - "Проверить ключевые сценарии"
+    prereq_ids: [21]
+    mini_theory_keywords:
+      - "MVP критерии"
+      - "Smoke tests"
+    practice_outline:
+      - "Реализация основной логики"
+      - "Smoke-тесты и базовые сценарии"
+    cursor_tips:
+      - "Попросить чек-лист MVP"
+      - "Спросить шаблон smoke-тестов"
+    homework:
+      description: "Закрыть пробелы MVP; собрать демо-сценарии."
+      duration_max_min: 60
+      steps:
+        - "Доведите функции до базовой стабильности"
+        - "Подготовьте 3 демонстрационных кейса"
+      deliverables: ["app/", "README.md", "demo_cases.md"]
+      evaluation_ref: "docs/rubric-weekly.md"
+    materials:
+      - title: "Checklists"
+        url: "https://sre.google/sre-book/monitoring-distributed-systems/"
+        ru_summary: "Идея чек-листов и наблюдаемости (по смыслу)."
+    env:
+      notes: "Зависит от проекта"
+    links:
+      prev: "21_capstone_plan"
+      next: "23_capstone_polish"
+
+  - id: 23
+    slug: "capstone_polish_defense"
+    title: "Финальный проект: тестирование, полировка и защита"
+    mode: "script"
+    duration_min: 60
+    goals:
+      - "Отладить сценарии, снять метрики качества"
+      - "Подготовить демонстрацию и защиту"
+    prereq_ids: [22]
+    mini_theory_keywords:
+      - "Тест-план"
+      - "Метрики качества"
+      - "Демо/защита"
+    practice_outline:
+      - "Тест-план и фиксы"
+      - "Подготовка демо (скрипт/слайды)"
+      - "Прогон защиты"
+    cursor_tips:
+      - "Попросить структуру доклада"
+      - "Спросить контрольный список для демонстрации"
+    homework:
+      description: "Финальный прогон, фиксы, защита (мини-презентация)."
+      duration_max_min: 60
+      steps:
+        - "Собрать слайды/скрипт"
+        - "Провести репетицию"
+      deliverables: ["slides.pdf", "demo_script.md", "release_notes.md"]
+      evaluation_ref: "docs/rubric-project.md"
+    materials:
+      - title: "Presenting ML projects"
+        url: "https://github.com/dair-ai/awesome-ml-demos"
+        ru_summary: "Примеры и идеи для демонстраций."
+    env:
+      notes: "Зависит от проекта"
+    links:
+      prev: "22_capstone_mvp"
+      next: null
